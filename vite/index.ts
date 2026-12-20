@@ -37,19 +37,33 @@ export function runViteEcosystemTest(dir: string, cmd: string) {
   for (const rel of viteFiles) {
     const entry = fs.realpathSync.native(path.join(dir, rel))
     const orig = path.join(path.dirname(entry), '_index.js')
-    if (fs.existsSync(orig)) continue
-
-    fs.renameSync(entry, orig)
-    fs.writeFileSync(
-      entry,
-      `export * from './_index.js'
+    if (!fs.existsSync(orig)) {
+      fs.renameSync(entry, orig)
+      fs.writeFileSync(
+        entry,
+        `export * from './_index.js'
 import * as vite from './_index.js'
 import { viteBuildMinifierPlugin } from ${JSON.stringify(harnessUrl)}
 const wrap = (cfg = {}) => vite.mergeConfig(cfg, { plugins: [viteBuildMinifierPlugin()] })
 export const build = (cfg) => vite.build(wrap(cfg))
 export const createBuilder = vite.createBuilder && ((cfg, env) => vite.createBuilder(wrap(cfg), env))
 `,
-    )
+      )
+    }
+
+    const cli = path.join(path.dirname(entry), 'cli.js')
+    if (fs.existsSync(cli)) {
+      const cliCode = fs.readFileSync(cli, 'utf-8')
+      if (!cliCode.includes('__swcViteCli')) {
+        fs.writeFileSync(
+          cli,
+          `import { build as __swcBuild, createBuilder as __swcCreateBuilder } from './index.js'\n// __swcViteCli\n` +
+            cliCode
+              .replace(/\bawait createBuilder\(/g, 'await __swcCreateBuilder(')
+              .replace(/\bawait build\(/g, 'await __swcBuild('),
+        )
+      }
+    }
   }
 
   exec(cmd, dir)

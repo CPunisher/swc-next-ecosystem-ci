@@ -12,6 +12,12 @@ This document tracks all tests and paths intentionally skipped or excluded acros
 
 ## Per-Suite Skips
 
+### `node/graphql.ts`
+
+| Skipped | Reason |
+| --- | --- |
+| `src/type/__tests__/validation-test.ts` (`checks each shared unbreakable OneOf subgraph once`) | Uses `spyOnMethod` with `stack.includes('detectInputObjectNonFiniteValues')`, which expects an unmangled internal function name in stack traces. |
+
 ### `rollup/rollup.ts`
 Filtered via `mocha --invert --grep`:
 
