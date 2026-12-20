@@ -36,6 +36,12 @@ Filtered via `mocha --invert --grep`:
 | `packages/astro/test/units/build/server-islands.test.ts` (2 tests) | Asserts unmangled local variable name `serverIslandMap = new Map(...)`, whereas minifier mangles the local binding (`var a = new Map(...); export { a as serverIslandMap }`). |
 | `packages/astro/test/cli.test.ts` | Runs `astro check` (`tsc` / language-server CLI, no JS minification) which frequently times out or hangs. |
 
+### `vite/tanstack-start.ts`
+
+| Skipped | Reason |
+| --- | --- |
+| `rsbuild`, `dev`, `vue-start`, and `solid-start` Nx E2E matrix targets (runs `tanstack-react-start-e2e-basic` `vite-ssr` / `vite-spa` / `vite-prerender` only) | Full upstream `vite-ecosystem-ci:test` runs 25+ sequential Playwright matrices (15+ min) including non-Vite (`rsbuild`) and dev-mode targets. |
+
 ### `vitest/hono.ts`
 
 | Skipped | Reason |
