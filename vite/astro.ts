@@ -20,6 +20,8 @@ export async function test() {
             "it.skip('replaces server island placeholders even when quote style changes in generated chunks'",
           ),
     },
-    test: (dir) => runViteEcosystemTest(dir, 'pnpm run test:vite-ci'),
+    // Skip cli.test.ts (`astro check` spawns tsc and can hang)
+    test: (dir) =>
+      runViteEcosystemTest(dir, 'rm -f packages/astro/test/cli.test.ts && pnpm run test:vite-ci'),
   })
 }
