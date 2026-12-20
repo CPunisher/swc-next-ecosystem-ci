@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const GROUPS = ['rollup', 'vite', 'vitest', 'node'] as const
+const GROUPS = ['rollup', 'rsbuild', 'vite', 'vitest', 'node'] as const
 const HARNESS_FILES = new Set(['index.ts', 'loader.ts'])
 
 interface SuiteEntry {

@@ -1,16 +1,17 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import type { Plugin } from 'vite'
 import { exec, minify, shouldMinify } from '../shared.ts'
 
-export function vitestMinifierPlugin(rootDir?: string) {
+export function vitestMinifierPlugin(rootDir?: string): Plugin {
   return {
     name: 'swc-next-minifier',
-    enforce: 'post' as const,
-    async transform(code: string, id: string) {
+    enforce: 'post',
+    async transform(code, id) {
       if (!shouldMinify(id, rootDir)) return null
       const out = await minify(code, id)
-      return { code: out.code, map: out.map ?? null }
+      return { code: out.code, map: (out.map as any) ?? null }
     },
   }
 }

@@ -1,16 +1,56 @@
-import { minify } from '../shared.ts'
+import fs from 'node:fs'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+import type { Plugin } from 'vite'
+import { exec, minify } from '../shared.ts'
 
 const JS_RE = /\.[cm]?js$/
 
-export function viteBuildMinifierPlugin() {
+export function viteBuildMinifierPlugin(): Plugin {
   return {
     name: 'swc-next-minifier',
-    enforce: 'post' as const,
-    config: () => ({ build: { minify: false } }),
-    async renderChunk(code: string, chunk: { fileName: string }) {
+    enforce: 'post',
+    config(userConfig) {
+      return {
+        build: {
+          minify: false,
+          ...(userConfig.build?.cssMinify === undefined && userConfig.build?.minify !== false
+            ? { cssMinify: true }
+            : {}),
+        },
+      }
+    },
+    async renderChunk(code, chunk) {
       if (!JS_RE.test(chunk.fileName)) return null
       const out = await minify(code, chunk.fileName)
-      return { code: out.code, map: out.map ?? null }
+      return { code: out.code, map: (out.map as any) ?? null }
     },
   }
+}
+
+export function runViteEcosystemTest(dir: string, cmd: string) {
+  const harnessUrl = pathToFileURL(path.resolve(import.meta.dirname, 'index.ts')).href
+  const viteFiles = fs.globSync('node_modules/{.pnpm/vite@*/node_modules/,}vite/dist/node/index.js', {
+    cwd: dir,
+  })
+
+  for (const rel of viteFiles) {
+    const entry = fs.realpathSync.native(path.join(dir, rel))
+    const orig = path.join(path.dirname(entry), '_index.js')
+    if (fs.existsSync(orig)) continue
+
+    fs.renameSync(entry, orig)
+    fs.writeFileSync(
+      entry,
+      `export * from './_index.js'
+import * as vite from './_index.js'
+import { viteBuildMinifierPlugin } from ${JSON.stringify(harnessUrl)}
+const wrap = (cfg = {}) => vite.mergeConfig(cfg, { plugins: [viteBuildMinifierPlugin()] })
+export const build = (cfg) => vite.build(wrap(cfg))
+export const createBuilder = vite.createBuilder && ((cfg, env) => vite.createBuilder(wrap(cfg), env))
+`,
+    )
+  }
+
+  exec(cmd, dir)
 }
