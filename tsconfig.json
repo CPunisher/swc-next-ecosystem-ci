@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["*.ts", "rollup/*.ts", "rsbuild/*.ts", "vite/*.ts", "vitest/*.ts", "node/*.ts"]
+  "include": ["*.ts", "rollup/*.ts", "rsbuild/*.ts", "webpack/*.ts", "vite/*.ts", "vitest/*.ts", "node/*.ts"]
 }

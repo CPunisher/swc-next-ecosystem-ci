@@ -1,6 +1,6 @@
 # swc-next-ecosystem-ci
 
-Ecosystem CI for `@swc-next/minifier`. Each directory co-locates a harness with the projects that use it (`rollup/`, `rsbuild/`, `vite/`, `vitest/`, `node/`).
+Ecosystem CI for `@swc-next/minifier`. Each directory co-locates a harness with the projects that use it (`rollup/`, `rsbuild/`, `webpack/`, `vite/`, `vitest/`, `node/`).
 
 ## Usage
 
