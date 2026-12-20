@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { RsbuildPlugin } from '@rsbuild/core'
-import { exec, minify } from '../shared.ts'
+import { minify } from '../shared.ts'
 
 const JS_RE = /\.[cm]?js$/
 
@@ -57,15 +57,4 @@ export async function createRsbuild(options = {}) {
 }
 `,
   )
-}
-
-export function runRsbuildEcosystemTest(dir: string, cmd: string) {
-  const entries = fs.globSync(
-    'node_modules/{.pnpm/@rsbuild+core@*/node_modules/,}@rsbuild/core/dist/index.js',
-    { cwd: dir },
-  )
-  for (const rel of entries) {
-    patchRsbuildEntry(path.join(dir, rel))
-  }
-  exec(cmd, dir)
 }
