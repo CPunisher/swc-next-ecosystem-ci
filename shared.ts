@@ -31,9 +31,8 @@ export async function minify(source: string, filename: string, sourceMap = true)
   return minifySync(source, {
     filename,
     sourceMap,
-    target: 'es2022',
     comments: 'none',
-    minifier: { compress: true, mangle: true },
+    minifier: { target: 'es2022', compress: true, mangle: true },
     generator: { minify: true },
   })
 }
@@ -97,7 +96,7 @@ export async function runInRepo(options: RepoOptions) {
   const installCmd =
     options.install ??
     (fs.existsSync(path.join(dir, 'pnpm-lock.yaml'))
-      ? 'pnpm install --frozen-lockfile'
+      ? 'pnpm install --frozen-lockfile --config.manage-package-manager-versions=false'
       : fs.existsSync(path.join(dir, 'package-lock.json'))
         ? 'npm ci'
         : 'npm install')

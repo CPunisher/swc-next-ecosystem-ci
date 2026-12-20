@@ -37,9 +37,8 @@ module.registerHooks({
     const out = minifySync(code, {
       filename: filePath,
       sourceMap: false,
-      target: 'es2022',
       comments: 'none',
-      minifier: { compress: true, mangle: true },
+      minifier: { target: 'es2022', compress: true, mangle: true },
       generator: { minify: true },
     })
 

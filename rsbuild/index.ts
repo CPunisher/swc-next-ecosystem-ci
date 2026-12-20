@@ -38,22 +38,16 @@ export function rsbuildMinifierPlugin(): RsbuildPlugin {
   }
 }
 
-export function runRsbuildEcosystemTest(dir: string, cmd: string) {
+export function patchRsbuildEntry(entryPath: string) {
   const harnessUrl = pathToFileURL(path.resolve(import.meta.dirname, 'index.ts')).href
-  const entries = fs.globSync(
-    'node_modules/{.pnpm/@rsbuild+core@*/node_modules/,}@rsbuild/core/dist/index.js',
-    { cwd: dir },
-  )
+  const entry = fs.realpathSync.native(entryPath)
+  const orig = path.join(path.dirname(entry), '_index.js')
+  if (fs.existsSync(orig)) return
 
-  for (const rel of entries) {
-    const entry = fs.realpathSync.native(path.join(dir, rel))
-    const orig = path.join(path.dirname(entry), '_index.js')
-    if (fs.existsSync(orig)) continue
-
-    fs.renameSync(entry, orig)
-    fs.writeFileSync(
-      entry,
-      `export * from './_index.js'
+  fs.renameSync(entry, orig)
+  fs.writeFileSync(
+    entry,
+    `export * from './_index.js'
 import { createRsbuild as _createRsbuild } from './_index.js'
 import { rsbuildMinifierPlugin } from ${JSON.stringify(harnessUrl)}
 export async function createRsbuild(options = {}) {
@@ -62,8 +56,16 @@ export async function createRsbuild(options = {}) {
   return instance
 }
 `,
-    )
-  }
+  )
+}
 
+export function runRsbuildEcosystemTest(dir: string, cmd: string) {
+  const entries = fs.globSync(
+    'node_modules/{.pnpm/@rsbuild+core@*/node_modules/,}@rsbuild/core/dist/index.js',
+    { cwd: dir },
+  )
+  for (const rel of entries) {
+    patchRsbuildEntry(path.join(dir, rel))
+  }
   exec(cmd, dir)
 }

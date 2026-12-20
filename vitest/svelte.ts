@@ -6,6 +6,7 @@ export async function test() {
     name: 'svelte',
     repo: 'sveltejs/svelte',
     commit: '21200497dad776658ca1c268288f1adeff59d893',
+    build: 'pnpm playwright install chromium',
     test: (dir) => runVitest(dir, 'packages/svelte/src'),
   })
 }
