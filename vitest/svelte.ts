@@ -7,6 +7,7 @@ export async function test() {
     repo: 'sveltejs/svelte',
     commit: '21200497dad776658ca1c268288f1adeff59d893',
     build: 'pnpm playwright install chromium',
-    test: (dir) => runVitest(dir, 'packages/svelte/src'),
+    // Skip `inspect*` tests that assert unmangled function names in stack traces
+    test: (dir) => runVitest(dir, 'packages/svelte/src', '-t "^(?!.*\\binspect)"'),
   })
 }

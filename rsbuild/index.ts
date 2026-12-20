@@ -24,12 +24,13 @@ export function rsbuildMinifierPlugin(): RsbuildPlugin {
         if (compilation.options.mode !== 'production') return
         for (const [name, asset] of Object.entries(assets)) {
           if (!JS_RE.test(name)) continue
-          const code = asset.source().toString()
+          const { source, map } = asset.sourceAndMap()
+          const code = source.toString()
           const out = await minify(code, name)
           compilation.updateAsset(
             name,
             out.map
-              ? new sources.SourceMapSource(out.code, name, out.map as any)
+              ? new sources.SourceMapSource(out.code, name, out.map as any, code, map as any, true)
               : new sources.RawSource(out.code),
           )
         }

@@ -37,7 +37,7 @@ export async function minify(source: string, filename: string, sourceMap = true)
   })
 }
 
-const EXCLUDE_RE = /[/\\](node_modules|tests?|__tests__|__mocks__)[/\\]|\.(test|spec)\.[cm]?[jt]sx?$/
+const EXCLUDE_RE = /[/\\](node_modules|dist|tests?|__tests__|__mocks__)[/\\]|\.(test|spec)\.[cm]?[jt]sx?$/
 
 export function shouldMinify(filePath: string, rootDir?: string): boolean {
   const clean = filePath.split('?', 1)[0]

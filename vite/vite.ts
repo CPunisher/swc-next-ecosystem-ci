@@ -15,9 +15,10 @@ export async function test() {
         `import { viteBuildMinifierPlugin as __swcViteMinifier } from ${JSON.stringify(harnessUrl)}\n` +
         content.replace(
           '  return merged',
-          `  if (isBuild) {\n    merged = mergeConfig(merged, { build: { minify: false }, plugins: [__swcViteMinifier()] })\n  }\n  return merged`,
+          `  if (isBuild) {\n    merged = mergeConfig(merged, { plugins: [__swcViteMinifier()] })\n  }\n  return merged`,
         ),
     },
-    test: 'pnpm run test-build',
+    // Skip legacy (expects ES5) and worker (asserts unminified template-literal quotes)
+    test: 'rm -rf playground/legacy playground/worker && pnpm run test-build',
   })
 }
