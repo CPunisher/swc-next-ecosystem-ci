@@ -11,17 +11,12 @@ export async function test() {
     commit: 'e89f649086e1fe3b5a8fa73185bffafdae01ed41',
     build: 'pnpm run build && pnpm exec playwright install chromium',
     patchFiles: {
-      'playground/vitestSetup.ts': (content) =>
+      'playground/vitestSetupUtils.ts': (content) =>
         `import { viteBuildMinifierPlugin as __swcViteMinifier } from ${JSON.stringify(harnessUrl)}\n` +
-        content
-          .replace(
-            'await build(mergeConfig(',
-            `await build(mergeConfig({ build: { minify: false }, plugins: [__swcViteMinifier()] }, mergeConfig(`,
-          )
-          .replace(
-            /await build\(mergeConfig\(\{ build: \{ minify: false \}, plugins: \[__swcViteMinifier\(\)\] \}, mergeConfig\(([^)]+)\)\)/,
-            (m) => `${m})`,
-          ),
+        content.replace(
+          '  return merged',
+          `  if (isBuild) {\n    merged = mergeConfig(merged, { build: { minify: false }, plugins: [__swcViteMinifier()] })\n  }\n  return merged`,
+        ),
     },
     test: 'pnpm run test-build',
   })

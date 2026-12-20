@@ -43,5 +43,8 @@ export default {
 };
 `,
   )
-  exec(`pnpm exec vitest run --config ${JSON.stringify(configPath)}`, dir)
+  const vitestBin = fs.existsSync(path.join(dir, 'pnpm-lock.yaml'))
+    ? 'pnpm exec vitest run'
+    : 'npx vitest run'
+  exec(`${vitestBin} --config ${JSON.stringify(configPath)}`, dir)
 }

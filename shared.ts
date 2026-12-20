@@ -38,7 +38,7 @@ export async function minify(source: string, filename: string, sourceMap = true)
   })
 }
 
-const EXCLUDE_RE = /[/\\](node_modules|__tests__|__mocks__)[/\\]|\.(test|spec)\.[cm]?[jt]sx?$/
+const EXCLUDE_RE = /[/\\](node_modules|tests?|__tests__|__mocks__)[/\\]|\.(test|spec)\.[cm]?[jt]sx?$/
 
 export function shouldMinify(filePath: string, rootDir?: string): boolean {
   const clean = filePath.split('?', 1)[0]
@@ -81,7 +81,11 @@ export async function runInRepo(options: RepoOptions) {
 
   let head = ''
   try {
-    head = execSync('git rev-parse HEAD', { cwd: dir, encoding: 'utf-8' }).trim()
+    head = execSync('git rev-parse HEAD', {
+      cwd: dir,
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
   } catch {}
 
   if (head !== options.commit) {
@@ -92,7 +96,11 @@ export async function runInRepo(options: RepoOptions) {
 
   const installCmd =
     options.install ??
-    (fs.existsSync(path.join(dir, 'pnpm-lock.yaml')) ? 'pnpm install --frozen-lockfile' : 'npm ci')
+    (fs.existsSync(path.join(dir, 'pnpm-lock.yaml'))
+      ? 'pnpm install --frozen-lockfile'
+      : fs.existsSync(path.join(dir, 'package-lock.json'))
+        ? 'npm ci'
+        : 'npm install')
   exec(installCmd, dir)
 
   if (options.patchFiles) {
