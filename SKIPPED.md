@@ -42,6 +42,12 @@ Filtered via `mocha --invert --grep`:
 | `packages/astro/test/units/build/server-islands.test.ts` (2 tests) | Asserts unmangled local variable name `serverIslandMap = new Map(...)`, whereas minifier mangles the local binding (`var a = new Map(...); export { a as serverIslandMap }`). |
 | `packages/astro/test/cli.test.ts` | Runs `astro check` (`tsc` / language-server CLI, no JS minification) which frequently times out or hangs. |
 
+### `vite/qwik.ts`
+
+| Skipped | Reason |
+| --- | --- |
+| `e2e/qwik-e2e/tests/qwikrouter/ssg-snapshot.e2e.ts` (`preloader chunk brotli size stays within budget`) | Hardcoded brotli byte budget tuned for upstream minifier output rather than runtime correctness. |
+
 ### `vite/tanstack-start.ts`
 
 | Skipped | Reason |
