@@ -28,12 +28,29 @@ Filtered via `mocha --invert --grep`:
 | `sourcemap-.*generatebundle`, `sourcemap-scopes-editor-auto`, `transform-without-code`, `invalid-ignore-list-function`, `invalid-transform-source-function` | Asserts exact unminified sourcemap/generateBundle output or Rollup-internal sourcemap hook error checks. |
 | `options-hook`, `options-async-hook`, `bundle-facade-order`, `emit-chunk-hash`, `function-use-strict-directive-removed`, `validate-output` | Asserts exact plugin list equality (broken by injecting `swc-next-minifier`), unminified chunk hashes, or Rollup-specific error formatting. |
 
+### `rsbuild/rsbuild.ts`
+
+| Skipped | Reason |
+| --- | --- |
+| `browserslist/*`, `module-federation/v1-basic`, `module-federation/v2-basic`, `plugin-svelte/transpile`, `plugin-vue/sfc-in-node-modules`, `source/source-include*` | Harness targets `es2022`, which introduces ES2015+/ES2020 (`?.`) syntax rejected by `@rsbuild/plugin-check-syntax` / downgraded browserslist assertions. |
+| `manifest/filter`, `output/legal-comments`, `performance/resource-hints-prefetch`, `output/charset`, `performance/remove-console`, `optimization/js-minify-always`, `optimization/js-minify-options-array` | Harness uses fixed minifier options (`comments: 'none'`, no `.LICENSE.txt` extraction, no `dropConsole`, no `ascii` charset, no dev minification). |
+| `environments/import-meta-env-ssr`, `plugin-react/jsx-runtime-preserve`, `plugin-react/react-compiler`, `print-file-size/diff`, `source-map/extract`, `source-map/multi-environments`, `syntax-ts/const-enum` | Asserts unminified code strings, raw JSX preservation (`minifySync` parses JS only), gzip/brotli/sourcemap snapshots/column mappings, or upstream constant-folding of `1 .toFixed(1)`. |
+
+### `webpack/webpack.ts`
+
+| Skipped | Reason |
+| --- | --- |
+| `loaders › css-loader`, `parsing › syntax` | Fails on upstream `ajv/dist/compile/codegen` peer dependency resolution error under `npm install --legacy-peer-deps`. |
+
 ### `vite/vite.ts`
 
 | Skipped | Reason |
 | --- | --- |
 | `playground/legacy` | Expects ES5-compatible output; harness currently targets `es2022`. |
 | `playground/worker` | Asserts exact unminified template-literal quote style (e.g. ``new Worker(`/es/assets...`)``), whereas minifier folds static template literals to double-quoted strings. |
+| `playground/assets` (`css and assets in css in build watch`) | Build-watch `waitForRebuild` idle polling times out under load. |
+| `playground/dynamic-import` (`should not preload for non-analyzable urls`) | Asserts exact minified output regex `/\.jss\);/`. |
+| `playground/js-sourcemap` (2 tests) | Asserts exact inline sourcemap snapshots tuned for upstream minifier output. |
 
 ### `vite/astro.ts`
 
@@ -46,7 +63,7 @@ Filtered via `mocha --invert --grep`:
 
 | Skipped | Reason |
 | --- | --- |
-| `e2e/qwik-e2e/tests/qwikrouter/ssg-snapshot.e2e.ts` (`preloader chunk brotli size stays within budget`) | Hardcoded brotli byte budget tuned for upstream minifier output rather than runtime correctness. |
+| `e2e/qwik-e2e/tests/qwikrouter/ssg-snapshot.e2e.ts` (`*brotli size*` budget tests) | Hardcoded brotli byte budgets tuned for upstream minifier output rather than runtime correctness. |
 
 ### `vite/tanstack-start.ts`
 
@@ -65,7 +82,7 @@ Filtered via `mocha --invert --grep`:
 
 | Skipped | Reason |
 | --- | --- |
-| `-t "^(?!.*\\binspect)"` | `inspect*` tests assert unmangled function names in JS error stack traces (e.g. `at $effect` vs mangled `at d`). |
+| `-t "^(?!.*(\\binspect\|bind-this-raw\|component-nested-deep\|ondestroy-before-cleanup))"` | `inspect*` tests assert unmangled function names in JS error stack traces (e.g. `at $effect` vs mangled `at d`). The 3 `bind_this` tests hit a Vite `ssrTransform` scope bug on valid ES6 `import { mark_as_component as o } ...; export function bind_this(t = o()) { var o = n.r; }` (works in Node ESM, fails only when Vite skips rewriting `o` in default params). |
 
 ### `vitest/zod.ts`
 

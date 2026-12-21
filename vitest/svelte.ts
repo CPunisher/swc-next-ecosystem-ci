@@ -7,7 +7,12 @@ export async function test() {
     repo: 'sveltejs/svelte',
     commit: '21200497dad776658ca1c268288f1adeff59d893',
     build: 'pnpm playwright install chromium',
-    // Skip `inspect*` tests that assert unmangled function names in stack traces
-    test: (dir) => runVitest(dir, 'packages/svelte/src', '-t "^(?!.*\\binspect)"'),
+    // Skip `inspect*` (unmangled stack traces) and 3 `bind_this` tests hitting Vite's ssrTransform scope bug
+    test: (dir) =>
+      runVitest(
+        dir,
+        'packages/svelte/src',
+        '-t "^(?!.*(\\binspect|bind-this-raw|component-nested-deep|ondestroy-before-cleanup))"',
+      ),
   })
 }

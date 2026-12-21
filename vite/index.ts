@@ -7,21 +7,29 @@ import { exec, minify } from '../shared.ts'
 const JS_RE = /\.[cm]?js$/
 
 export function viteBuildMinifierPlugin(): Plugin {
+  const enabledEnvs = new Set<string>()
   return {
     name: 'swc-next-minifier',
     enforce: 'post',
-    config(userConfig) {
+    configEnvironment(name, envConfig) {
+      if (
+        envConfig.build?.minify === false ||
+        (envConfig.build?.minify === undefined &&
+          (envConfig.consumer === 'server' || Boolean(envConfig.build?.ssr)))
+      ) {
+        return
+      }
+      enabledEnvs.add(name)
       return {
         build: {
           minify: false,
-          ...(userConfig.build?.cssMinify === undefined && userConfig.build?.minify !== false
-            ? { cssMinify: true }
-            : {}),
+          ...(envConfig.build?.cssMinify === undefined ? { cssMinify: true } : {}),
         },
       }
     },
     async renderChunk(code, chunk) {
-      if (!JS_RE.test(chunk.fileName)) return null
+      const envName = (this as { environment?: { name?: string } }).environment?.name
+      if ((envName && !enabledEnvs.has(envName)) || !JS_RE.test(chunk.fileName)) return null
       const out = await minify(code, chunk.fileName)
       return { code: out.code, map: (out.map as any) ?? null }
     },
