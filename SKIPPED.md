@@ -18,6 +18,19 @@ This document tracks all tests and paths intentionally skipped or excluded acros
 | --- | --- |
 | `src/type/__tests__/validation-test.ts` (`checks each shared unbreakable OneOf subgraph once`) | Uses `spyOnMethod` with `stack.includes('detectInputObjectNonFiniteValues')`, which expects an unmangled internal function name in stack traces. |
 
+### `node/eslint.ts`
+
+| Skipped | Reason |
+| --- | --- |
+| `RuleTester error locations` | Asserts exact unminified stack-trace line formatting from `lib/rule-tester/rule-tester.js`. |
+| `no-invalid-this` | Fails on unminified upstream `lib/` due to `@typescript-eslint/parser` version drift under `npm install` (no lockfile in `eslint/eslint`). |
+
+### `node/undici.ts`
+
+| Skipped | Reason |
+| --- | --- |
+| `test/fetch/bundle.js` | Asserts preserved `/*!` legal comments, whereas the harness runs with `comments: 'none'`. |
+
 ### `rollup/rollup.ts`
 Filtered via `mocha --invert --grep`:
 
@@ -68,6 +81,19 @@ Filtered via `mocha --invert --grep`:
 | --- | --- |
 | `test:dev` (runs `pnpm run test:kit:build` only) | Dev-mode tests do not run JS minification and can flake on Vite's dev HMR error overlay intercepting clicks in `test/apps/basics`. |
 
+### `vite/nuxt.ts`
+
+| Skipped | Reason |
+| --- | --- |
+| Non-canonical fixture matrix variants (runs `--project fixtures:vite-built-default-manifest-on` only) | Other `fixtures:vite-*` variants are either dev-mode or skip ~80–90% of tests via `runsOnceInMatrix` guards. |
+| `test/worker-assets.test.ts` | Regex-matches `/[\w.-]+\.wasm/g` across emitted JS, catching a source comment (`// .../shared.wasm?url`) left in Vite's worker sub-build (which does not inherit top-level `plugins`). |
+
+### `vite/waku.ts`
+
+| Skipped | Reason |
+| --- | --- |
+| `yarn monorepo` (`--grep-invert "yarn monorepo"`) | Spawns `yarn install`, which is not supported per repo conventions. |
+
 ### `vite/qwik.ts`
 
 | Skipped | Reason |
@@ -98,3 +124,9 @@ Filtered via `mocha --invert --grep`:
 | Skipped | Reason |
 | --- | --- |
 | `@zod/treeshaking` (only runs `packages/zod`) | Requires prebuilt `dist` artifacts from `nub run build` (`packageManager: "nub"` is stripped during install so `pnpm` can install dependencies). |
+
+### `vitest/mermaid.ts`
+
+| Skipped | Reason |
+| --- | --- |
+| `timing` and `language-budget` Vitest projects (runs `--project workspace` only) | Wall-clock timing and performance budget benchmarks rather than correctness assertions. |
