@@ -7,6 +7,6 @@ export async function test() {
     repo: 'sveltejs/kit',
     commit: 'f9d091c463882f9df7fe654dcfeb2f533df8d6f1',
     build: 'pnpm playwright install chromium',
-    test: (dir) => runViteEcosystemTest(dir, 'pnpm run test:vite-ecosystem-ci'),
+    test: (dir) => runViteEcosystemTest(dir, 'pnpm run test:kit:build'),
   })
 }

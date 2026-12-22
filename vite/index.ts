@@ -24,6 +24,9 @@ export function viteBuildMinifierPlugin(): Plugin {
         build: {
           minify: false,
           ...(envConfig.build?.cssMinify === undefined ? { cssMinify: true } : {}),
+          ...(!Array.isArray(envConfig.build?.rolldownOptions?.output)
+            ? { rolldownOptions: { output: { minify: false } } }
+            : {}),
         },
       }
     },

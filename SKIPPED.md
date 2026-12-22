@@ -58,6 +58,15 @@ Filtered via `mocha --invert --grep`:
 | --- | --- |
 | `packages/astro/test/units/build/server-islands.test.ts` (2 tests) | Asserts unmangled local variable name `serverIslandMap = new Map(...)`, whereas minifier mangles the local binding (`var a = new Map(...); export { a as serverIslandMap }`). |
 | `packages/astro/test/cli.test.ts` | Runs `astro check` (`tsc` / language-server CLI, no JS minification) which frequently times out or hangs. |
+| `packages/astro/test/collection-storage.test.ts` (`is rejected by the types`), `packages/astro/test/content-collections-type-inference.test.ts` (via `ECOSYSTEM_CI=true`) | Pure `tsc --noEmit` checks that require `.d.ts` outputs omitted by `pnpm run build:ci` (no JS minification). |
+| `packages/astro/test/ssr-script.test.ts` (`Inlined scripts get included without base path in the script`), `packages/astro/test/reuse-injected-entrypoint.test.ts` (quote expectation) | Asserts Vite 8 Oxc minifier's backtick quote style (``console.log(`...`);``), whereas `@swc-next/minifier` emits double quotes (`console.log("...");`). |
+| `packages/astro/test/astro-component-bundling.test.ts` (`should not include Astro components in client bundles`) | Asserts exact Oxc-inlined output `/^<script type="module">console.log\(\{\}\);<\/script>$/`, whereas `@swc-next/minifier` emits `var AstroComponent_default={};console.log(AstroComponent_default);`. |
+
+### `vite/sveltekit.ts`
+
+| Skipped | Reason |
+| --- | --- |
+| `test:dev` (runs `pnpm run test:kit:build` only) | Dev-mode tests do not run JS minification and can flake on Vite's dev HMR error overlay intercepting clicks in `test/apps/basics`. |
 
 ### `vite/qwik.ts`
 
