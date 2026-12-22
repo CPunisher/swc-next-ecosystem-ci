@@ -23,7 +23,9 @@ export function runVitest(dir: string, srcDir: string, extraArgs = '') {
     'vitest.config.js',
     'vitest.config.mjs',
     'vite.config.ts',
+    'vite.config.mts',
     'vite.config.js',
+    'vite.config.mjs',
   ].find((f) => fs.existsSync(path.join(dir, f)))
 
   const harnessUrl = pathToFileURL(path.resolve(import.meta.dirname, 'index.ts')).href

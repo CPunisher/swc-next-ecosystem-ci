@@ -130,3 +130,10 @@ Filtered via `mocha --invert --grep`:
 | Skipped | Reason |
 | --- | --- |
 | `timing` and `language-budget` Vitest projects (runs `--project workspace` only) | Wall-clock timing and performance budget benchmarks rather than correctness assertions. |
+
+### `vitest/chartjs.ts`
+
+| Skipped | Reason |
+| --- | --- |
+| `test/specs/core.config.spec.js` | Snapshots unmangled internal function names (e.g. `[Function _getLabelForValue]` vs `[Function h]`). |
+| `firefox` Vitest browser project (runs `--project unit --project chromium` only) | Avoids duplicating the Chromium browser suite and requiring Firefox binaries. |
