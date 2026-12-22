@@ -1,7 +1,24 @@
 import { execSync } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+
+if (!process.env.PUPPETEER_EXECUTABLE_PATH) {
+  const home = os.homedir()
+  const chrome = [
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    ...fs.globSync(path.join(home, '.cache/puppeteer/chrome/*/chrome-linux64/chrome')).sort().reverse(),
+    ...fs.globSync(path.join(home, '.cache/ms-playwright/chromium-*/chrome-linux64/chrome')).sort().reverse(),
+  ].find((p) => fs.existsSync(p))
+  if (chrome) {
+    process.env.PUPPETEER_EXECUTABLE_PATH = chrome
+    process.env.PUPPETEER_SKIP_DOWNLOAD ??= 'true'
+  }
+}
 
 export type MinifySync = (
   source: string,
