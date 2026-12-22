@@ -18,7 +18,9 @@ export async function minifyDir(dir: string): Promise<void> {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) {
-      if (entry.name !== 'node_modules') await minifyDir(full)
+      if (entry.name !== 'node_modules' && entry.name !== '__tests__' && entry.name !== '__mocks__') {
+        await minifyDir(full)
+      }
     } else if (JS_RE.test(entry.name)) {
       const out = await minify(fs.readFileSync(full, 'utf-8'), full, false)
       fs.writeFileSync(full, out.code)
