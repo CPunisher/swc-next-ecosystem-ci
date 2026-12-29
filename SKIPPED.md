@@ -129,7 +129,7 @@ Filtered via `mocha --invert --grep`:
 
 | Skipped | Reason |
 | --- | --- |
-| `timing` and `language-budget` Vitest projects (runs `--project workspace` only) | Wall-clock timing and performance budget benchmarks rather than correctness assertions. |
+| `timing` and `language-budget` projects, plus `packages/bench` (2,162 files) and `packages/conformance` (788 files) | Benchmark/conformance suites exceed 25 min on 4-core CI runners; runs core `packages/mermaid`, `packages/core`, `packages/shared`, layout engines, and main diagram packages instead (all minified under `packages/`). |
 
 ### `vitest/chartjs.ts`
 
