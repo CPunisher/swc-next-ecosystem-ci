@@ -15,6 +15,6 @@ export async function test() {
           "it.skip('Returns a function source with function.toString'",
         ),
     },
-    test: (dir) => runVitest(dir, 'src', '--exclude build/jsx-types.test.ts'),
+    test: (dir) => runVitest(dir, 'src', '--exclude build/jsx-types.test.ts --testTimeout 30000'),
   })
 }

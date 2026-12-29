@@ -7,7 +7,7 @@ export async function test() {
     name: 'solid',
     repo: 'solidjs/solid',
     commit: '889e7688cbae28a597a95d9af3a2a401ceab481c',
-    build: 'pnpm --filter "./packages/solid..." build',
+    build: 'pnpm --filter "@solidjs/signals" build',
     test: (dir) => runVitest(path.join(dir, 'packages/solid'), 'src'),
   })
 }
