@@ -41,7 +41,8 @@ export async function test() {
             "test.skip('sourcemap is correct when using object as \"define\" value'",
           ),
     },
+    env: { CI: 'true' },
     // Skip legacy (expects ES5) and worker (asserts unminified template-literal quotes)
-    test: 'rm -rf playground/legacy playground/worker && pnpm run test-build',
+    test: 'rm -rf playground/legacy playground/worker && pnpm run test-build -- --maxWorkers=4',
   })
 }

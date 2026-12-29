@@ -116,7 +116,7 @@ export async function runInRepo(options: RepoOptions) {
       ? 'pnpm install --frozen-lockfile --config.manage-package-manager-versions=false'
       : fs.existsSync(path.join(dir, 'package-lock.json'))
         ? 'npm ci'
-        : 'npm install')
+        : `npm install --before=${execSync('git show -s --format=%cI HEAD', { cwd: dir, encoding: 'utf-8' }).trim()}`)
   exec(installCmd, dir)
 
   if (options.patchFiles) {
