@@ -1,0 +1,181 @@
+name: Ecosystem CI
+
+on:
+  schedule:
+    # Daily at 02:00 UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      swc_next_ref:
+        description: 'swc-project/swc-next branch, tag, or commit SHA'
+        required: false
+        default: 'main'
+        type: string
+      suites:
+        description: 'Optional space-separated suites/groups (leave empty to run all 48)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build @swc-next/minifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      swc_next_sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - name: Checkout swc-next-ecosystem-ci
+        uses: actions/checkout@v4
+
+      - name: Checkout swc-project/swc-next
+        uses: actions/checkout@v4
+        with:
+          repository: swc-project/swc-next
+          ref: ${{ inputs.swc_next_ref || 'main' }}
+          path: swc-next
+
+      - name: Record swc-next SHA
+        id: sha
+        working-directory: swc-next
+        run: echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            swc-next/pnpm-lock.yaml
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: swc-next
+
+      - name: Typecheck harness
+        run: |
+          pnpm install --frozen-lockfile --config.manage-package-manager-versions=false
+          pnpm typecheck
+
+      - name: Build @swc-next/minifier (release)
+        working-directory: swc-next
+        run: |
+          pnpm install --frozen-lockfile --config.manage-package-manager-versions=false
+          pnpm --filter @swc-next/minifier build -- --release
+          pnpm --filter @swc-next/minifier build:js
+
+      - name: Upload @swc-next/minifier artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: swc-next-minifier
+          path: |
+            swc-next/npm/minifier/package.json
+            swc-next/npm/minifier/dist
+          retention-days: 3
+
+  test:
+    name: ${{ matrix.job.name }}
+    needs: build
+    if: ${{ !inputs.suites }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        job:
+          # Bundlers (3)
+          - name: rollup
+            suites: rollup/rollup
+          - name: bundlers
+            suites: rsbuild/rsbuild webpack/webpack
+          # Vite & Full-Stack E2E (9) — isolated per heavy framework
+          - name: vite
+            suites: vite/vite vite/vitepress
+          - name: vite/astro
+            suites: vite/astro
+          - name: vite/nuxt
+            suites: vite/nuxt
+          - name: vite/qwik
+            suites: vite/qwik
+          - name: vite/react-router
+            suites: vite/react-router
+          - name: vite/sveltekit
+            suites: vite/sveltekit
+          - name: vite/tanstack-start
+            suites: vite/tanstack-start
+          - name: vite/waku
+            suites: vite/waku
+          # Vitest (18)
+          - name: vitest-frameworks
+            suites: vitest/vue vitest/svelte vitest/solid vitest/preact vitest/pinia
+          - name: vitest-browser
+            suites: vitest/fabric vitest/leaflet vitest/chartjs vitest/handlebars
+          - name: vitest-core
+            suites: vitest/hono vitest/valibot vitest/xstate vitest/zod vitest/rxjs vitest/shiki vitest/tailwindcss vitest/trpc
+          - name: vitest/mermaid
+            suites: vitest/mermaid
+          # Node (18)
+          - name: node-compilers
+            suites: node/acorn node/terser node/typescript node/eslint node/stylelint node/mdx
+          - name: node-web
+            suites: node/dompurify node/graphql node/marked node/nunjucks node/postcss node/three node/yaml
+          - name: node-runtime
+            suites: node/ajv node/fastify node/noble-curves node/noble-hashes node/undici
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Download @swc-next/minifier artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: swc-next-minifier
+          path: .minifier
+
+      - name: Install harness dependencies
+        run: pnpm install --frozen-lockfile --config.manage-package-manager-versions=false
+
+      - name: Run suites (${{ matrix.job.suites }})
+        env:
+          SWC_MINIFIER_PATH: ${{ github.workspace }}/.minifier/dist/index.js
+        run: pnpm test ${{ matrix.job.suites }}
+
+  test-custom:
+    name: Custom (${{ inputs.suites }})
+    needs: build
+    if: ${{ inputs.suites != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Download @swc-next/minifier artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: swc-next-minifier
+          path: .minifier
+
+      - name: Install harness dependencies
+        run: pnpm install --frozen-lockfile --config.manage-package-manager-versions=false
+
+      - name: Run suites (${{ inputs.suites }})
+        env:
+          SWC_MINIFIER_PATH: ${{ github.workspace }}/.minifier/dist/index.js
+        run: pnpm test ${{ inputs.suites }}
