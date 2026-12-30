@@ -2,8 +2,8 @@ name: Ecosystem CI
 
 on:
   schedule:
-    # Daily at 02:00 UTC
-    - cron: '0 2 * * *'
+    # Daily at 19:27 UTC (03:27 Beijing Time)
+    - cron: '27 19 * * *'
   workflow_dispatch:
     inputs:
       swc_next_ref:
