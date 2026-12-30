@@ -14,7 +14,17 @@ export async function test() {
           "it('Returns a function source with function.toString'",
           "it.skip('Returns a function source with function.toString'",
         ),
+      // Upstream 10ms sleep races with localhost request delivery on 4-core CI runners, causing `while (!aborted)` to hang forever
+      'runtime-tests/node/index.test.ts': (content) =>
+        content
+          .replace('let aborted = false', 'let aborted = false, started = false')
+          .replace('aborted = false\n  })', 'aborted = false; started = false\n  })')
+          .replace('stream.onAbort(() => {', 'started = true; stream.onAbort(() => {')
+          .replace(
+            'await new Promise((resolve) => setTimeout(resolve, 10))',
+            'while (!started) await new Promise((resolve) => setTimeout(resolve, 5))',
+          ),
     },
-    test: (dir) => runVitest(dir, 'src', '--exclude build/jsx-types.test.ts --testTimeout 30000'),
+    test: (dir) => runVitest(dir, 'src', '--exclude build/jsx-types.test.ts'),
   })
 }
